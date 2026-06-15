@@ -3,6 +3,59 @@
 ## Objective
 The goal of this project is to analyze the sales data of Monday Coffee, a company that has been selling its products online since January 2023, and to recommend the top three major cities in India for opening new coffee shop locations based on consumer demand and sales performance.
 
+## Approach
+The analysis uses 4 relational tables (city, customers, products, sales) joined via SQL to answer 10 business questions, ranging from basic aggregation to ranking and time-series growth analysis using window functions.
+
+**Sample queries:**
+
+Ranking top-selling products per city using DENSE_RANK():
+
+SELECT *
+FROM (
+    SELECT
+        ci.city_name,
+        p.product_name,
+        COUNT(s.sale_id) AS total_orders,
+        DENSE_RANK() OVER (
+            PARTITION BY ci.city_name 
+           ORDER BY COUNT(s.sale_id) DESC
+        ) AS rank
+    FROM sales s
+    JOIN products p ON s.product_id = p.product_id
+    JOIN customers c ON c.customer_id = s.customer_id
+    JOIN city ci ON ci.city_id = c.city_id
+    GROUP BY 1, 2
+) t1
+WHERE rank <= 3;
+Calculating month-over-month sales growth using LAG():
+WITH monthly_sales AS (
+    SELECT
+        ci.city_name,
+        EXTRACT(MONTH FROM sale_date) AS month,
+        EXTRACT(YEAR FROM sale_date) AS year,
+        SUM(s.total) AS total_sale
+    FROM sales s
+    JOIN customers c ON c.customer_id = s.customer_id
+    JOIN city ci ON ci.city_id = c.city_id
+    GROUP BY 1, 2, 3
+),
+growth AS (
+    SELECT
+        city_name, month, year, total_sale,
+        LAG(total_sale) OVER (
+            PARTITION BY city_name ORDER BY year, month
+        ) AS last_month_sale
+    FROM monthly_sales
+)
+SELECT
+    city_name, month, year, total_sale, last_month_sale,
+    ROUND((total_sale - last_month_sale)::numeric 
+          / last_month_sale::numeric * 100, 2) AS growth_pct
+FROM growth
+WHERE last_month_sale IS NOT NULL;
+
+The full set of 10 queries — covering revenue by city, customer segmentation, rent-adjusted profitability, and market potential ranking — is in Solutions.sql.
+
 ## Key Questions
 1. **Coffee Consumers Count**  
    How many people in each city are estimated to consume coffee, given that 25% of the population does?
