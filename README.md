@@ -1,7 +1,7 @@
 # Monday Coffee Expansion SQL Project
 
 ## Objective
-The goal of this project is to analyze the sales data of Monday Coffee, a company that has been selling its products online since January 2023, and to recommend the top three major cities in India for opening new coffee shop locations based on consumer demand and sales performance.
+Monday Coffee has been selling its products online since January 2023. This project analyzes sales, customer, and city-level data to recommend the top three cities in India for opening new physical coffee shop locations, based on consumer demand and sales performance.
 
 ## Approach
 The analysis uses 4 relational tables (city, customers, products, sales) joined via SQL to answer 10 business questions, ranging from basic aggregation to ranking and time-series growth analysis using window functions.
@@ -9,7 +9,7 @@ The analysis uses 4 relational tables (city, customers, products, sales) joined 
 **Sample queries:**
 
 Ranking top-selling products per city using DENSE_RANK():
-
+```sql
 SELECT *
 FROM (
     SELECT
@@ -53,7 +53,7 @@ SELECT
           / last_month_sale::numeric * 100, 2) AS growth_pct
 FROM growth
 WHERE last_month_sale IS NOT NULL;
-
+```
 The full set of 10 queries — covering revenue by city, customer segmentation, rent-adjusted profitability, and market potential ranking — is in Solutions.sql.
 
 ## Key Questions
